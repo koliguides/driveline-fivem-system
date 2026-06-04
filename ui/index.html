@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Driveline</title>
+<style>
+/* ============================================================================
+   DRIVELINE — shared design system. ONE visual language for both apps.
+   window.appName decides Bank vs Garage; the tokens, components, motion and
+   chrome are identical so they read as one product on one phone.
+============================================================================ */
+:root{
+  --bg0:#0a0b0f; --bg1:#0e1017;
+  --surface:#15181f; --surface2:#1b212b; --surface3:#232b38;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13);
+  --text:#f3f5f9; --muted:#98a4b6; --faint:#5d6a7d;
+  --brand:#6e56f7; --brand2:#00d4c8;
+  --green:#2fe0a6; --red:#ff5d6c; --amber:#ffb53d;
+  --radius:20px; --radius-md:14px; --radius-sm:10px;
+  --shadow:0 14px 34px rgba(0,0,0,.42);
+  --shadow-card:0 16px 40px rgba(110,86,247,.34);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Roboto,system-ui,sans-serif;
+}
+html[data-theme="light"], body[data-theme="light"]{
+  --bg0:#eaeef5; --bg1:#f4f7fc;
+  --surface:#ffffff; --surface2:#f2f5fb; --surface3:#e9eef7;
+  --line:rgba(12,19,32,.08); --line2:rgba(12,19,32,.14);
+  --text:#0c1320; --muted:#5a677d; --faint:#9aa6b8;
+  --shadow:0 14px 30px rgba(20,30,60,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--font);color:var(--text);
+  background:radial-gradient(120% 80% at 50% -10%, var(--bg1), var(--bg0));
+  display:flex;flex-direction:column;
+  -webkit-user-select:none;user-select:none;
+  font-feature-settings:'ss01','cv01';
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- chrome -------------------------------------------------------------- */
+.head{flex:0 0 auto;padding:22px 22px 6px;display:flex;align-items:center;justify-content:space-between}
+.head .l .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.head .l .title{font-size:25px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.head .badge{width:40px;height:40px;border-radius:13px;background:var(--surface2);border:1px solid var(--line);
+  display:grid;place-items:center;color:var(--muted)}
+.scroll{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:10px 18px calc(28px + env(safe-area-inset-bottom));
+  scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.section{margin-top:22px;animation:rise .5s var(--ease) both}
+.section > .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;
+  margin:0 4px 11px;display:flex;justify-content:space-between;align-items:center}
+.section > .lbl a{color:var(--brand);font-weight:700;text-transform:none;letter-spacing:0;font-size:13px}
+
+/* ---- balance card -------------------------------------------------------- */
+.bcard{position:relative;border-radius:var(--radius);padding:22px;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,var(--brand) 0%,#7b5cff 42%,var(--brand2) 130%);
+  box-shadow:var(--shadow-card);animation:rise .55s var(--ease) both}
+.bcard::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 70% at 85% 0%, rgba(255,255,255,.28), transparent 60%);pointer-events:none}
+.bcard .sheen{position:absolute;top:-60%;left:-30%;width:60%;height:220%;transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:sheen 6s var(--ease) infinite}
+.bcard .row1{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.bcard .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.86;font-weight:700}
+.bcard .amt{font-size:40px;font-weight:850;letter-spacing:-.03em;margin-top:6px;line-height:1;position:relative;z-index:1}
+.bcard .chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:10px;
+  padding:7px 10px;font-size:12px;font-weight:700;backdrop-filter:blur(6px)}
+.bcard .cash{margin-top:16px;display:flex;align-items:center;gap:8px;font-size:13px;opacity:.95;position:relative;z-index:1}
+.bcard .cash .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.7)}
+
+/* ---- action chips -------------------------------------------------------- */
+.actions{display:flex;gap:10px;margin-top:14px}
+.action{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);
+  padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;
+  transition:transform .15s var(--ease),border-color .2s,background .2s}
+.action:active{transform:scale(.95)}
+.action .ai{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(110,86,247,.22),rgba(0,212,200,.18));color:var(--text)}
+.action .at{font-size:12.5px;font-weight:700}
+
+/* ---- lists / rows -------------------------------------------------------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.row{display:flex;align-items:center;gap:13px;padding:13px 15px}
+.row + .row{border-top:1px solid var(--line)}
+.row .ic{width:40px;height:40px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--surface2);color:var(--muted)}
+.row .ic.pos{background:rgba(47,224,166,.14);color:var(--green)}
+.row .ic.neg{background:rgba(255,93,108,.13);color:var(--red)}
+.row .bd{flex:1;min-width:0}
+.row .bd .t{font-size:14.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .bd .s{font-size:12px;color:var(--muted);margin-top:2px}
+.row .amt{font-weight:750;font-size:14.5px;white-space:nowrap}
+.amt.pos{color:var(--green)} .amt.neg{color:var(--text)}
+
+/* ---- vehicle / loan cards ------------------------------------------------ */
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  margin-bottom:12px;animation:rise .45s var(--ease) both}
+.vstage{height:104px;position:relative;display:grid;place-items:center;
+  background:radial-gradient(90% 120% at 50% -20%, rgba(110,86,247,.30), transparent 70%), var(--surface2)}
+.vstage.repo{background:radial-gradient(90% 120% at 50% -20%, rgba(255,93,108,.26), transparent 70%), var(--surface2)}
+.vstage svg{width:96px;height:96px;color:rgba(255,255,255,.42);opacity:.9}
+.vstage .pill{position:absolute;top:12px;right:12px}
+.vbody{padding:14px 16px}
+.vbody .nm{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.vbody .pl{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;letter-spacing:.12em;
+  color:var(--muted);background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:3px 8px}
+.vmeta{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--muted)}
+.vmeta b{color:var(--text);font-weight:700}
+.prog{height:7px;border-radius:99px;background:var(--surface3);margin-top:13px;overflow:hidden}
+.prog > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2));
+  width:0;transition:width .7s var(--ease)}
+.vacts{display:flex;gap:9px;margin-top:14px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:750;padding:4px 9px;border-radius:99px;
+  backdrop-filter:blur(6px)}
+.pill.financed{background:rgba(255,181,61,.16);color:var(--amber)}
+.pill.repo{background:rgba(255,93,108,.18);color:var(--red)}
+.pill.owned{background:rgba(47,224,166,.16);color:var(--green)}
+.pill.out{background:rgba(110,86,247,.18);color:#b3a6ff}
+.pill.impound{background:rgba(255,93,108,.16);color:var(--red)}
+
+/* ---- buttons / inputs ---------------------------------------------------- */
+.btn{appearance:none;border:none;font-family:var(--font);font-weight:750;font-size:14.5px;color:#fff;
+  background:linear-gradient(135deg,var(--brand),#7b5cff);border-radius:var(--radius-md);padding:14px;width:100%;
+  cursor:pointer;transition:transform .14s var(--ease),filter .2s;box-shadow:0 8px 20px rgba(110,86,247,.32)}
+.btn:active{transform:scale(.97)}
+.btn.sm{width:auto;padding:10px 15px;font-size:13.5px;box-shadow:none}
+.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line2);box-shadow:none}
+.btn.amber{background:linear-gradient(135deg,#ffb53d,#ff9d2e);color:#241500;box-shadow:0 8px 20px rgba(255,181,61,.3)}
+.btn.danger{background:linear-gradient(135deg,#ff5d6c,#ff7a4d);box-shadow:none}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:0 2px 7px}
+.input{width:100%;background:var(--surface2);border:1px solid var(--line2);color:var(--text);border-radius:var(--radius-md);
+  padding:14px;font-size:15px;font-family:var(--font);outline:none;transition:border-color .2s}
+.input:focus{border-color:var(--brand)}
+
+/* ---- segmented ----------------------------------------------------------- */
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:4px;margin-top:4px}
+.seg button{flex:1;border:none;background:transparent;color:var(--muted);font-family:var(--font);font-weight:700;
+  font-size:12.5px;padding:9px 4px;border-radius:9px;cursor:pointer;transition:color .2s,background .25s var(--ease)}
+.seg button.on{color:#fff;background:linear-gradient(135deg,var(--brand),#7b5cff)}
+html[data-theme="light"] .seg button.on{color:#fff}
+
+/* ---- chips (term selector) ---------------------------------------------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.tchip{border:1px solid var(--line2);background:var(--surface2);color:var(--text);border-radius:11px;
+  padding:10px 13px;font-size:13px;font-weight:700;cursor:pointer;transition:.18s var(--ease)}
+.tchip.on{border-color:transparent;background:linear-gradient(135deg,var(--brand),#7b5cff);color:#fff}
+
+/* ---- sheet --------------------------------------------------------------- */
+#scrim{position:fixed;inset:0;background:rgba(4,6,12,.55);backdrop-filter:blur(7px);opacity:0;pointer-events:none;
+  transition:opacity .3s var(--ease);z-index:40}
+#scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg1);border-top:1px solid var(--line2);
+  border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));z-index:41;
+  transform:translateY(110%);transition:transform .38s var(--ease);max-height:88%;overflow-y:auto;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet.on{transform:translateY(0)}
+.grab{width:38px;height:5px;border-radius:99px;background:var(--line2);margin:6px auto 16px}
+.sheet h3{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.sheet .sub{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+
+/* ---- misc ---------------------------------------------------------------- */
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.empty .eic{width:54px;height:54px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;
+  margin:0 auto 12px;color:var(--faint)}
+.empty .et{font-size:14px;font-weight:650;color:var(--text)} .empty .es{font-size:12.5px;margin-top:3px}
+.sk{background:linear-gradient(100deg,var(--surface) 30%,var(--surface2) 50%,var(--surface) 70%);
+  background-size:200% 100%;animation:shimmer 1.3s infinite;border-radius:var(--radius-md)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;
+  background:var(--surface3);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;font-size:13.5px;
+  font-weight:600;box-shadow:var(--shadow);transform:translateY(160%);transition:transform .32s var(--ease);
+  display:flex;align-items:center;gap:10px}
+#toast.on{transform:translateY(0)}
+#toast .tk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+#toast.ok .tk{background:rgba(47,224,166,.18);color:var(--green)} #toast.err .tk{background:rgba(255,93,108,.18);color:var(--red)}
+.stagger > *{animation:rise .45s var(--ease) both}
+body.hidden{display:none!important}
+.closebtn{position:fixed;top:18px;right:16px;z-index:70;width:34px;height:34px;border-radius:11px;
+  background:var(--surface2);border:1px solid var(--line2);color:var(--muted);font-size:15px;
+  display:none;place-items:center;cursor:pointer}
+body.standalone .closebtn{display:grid}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sheen{0%{transform:translateX(-30%) rotate(20deg)}55%,100%{transform:translateX(380%) rotate(20deg)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+</style>
+</head>
+<body class="hidden">
+  <div class="head">
+    <div class="l"><div class="eyebrow" id="eyebrow">Nexus</div><div class="title" id="title">&nbsp;</div></div>
+    <div class="badge" id="badge"></div>
+  </div>
+  <div class="scroll" id="view"></div>
+
+  <div id="scrim"></div>
+  <div id="toast"><span class="tk"></span><span id="toast-msg"></span></div>
+
+<script>
+/* ===========================================================================
+   Bus + helpers
+=========================================================================== */
+/* HOST abstraction — ONE bundle, any host:
+   - embedded  : lb-phone / qs render us in their iframe and inject fetchNui.
+   - standalone : our own NUI (qb-phone / no-phone); we provide fetchNui via CFX.
+   - mock       : plain browser preview. */
+const HOST = (function(){
+  if (typeof window.fetchNui === 'function'){
+    return {
+      kind: 'embedded',
+      app: window.appName || new URLSearchParams(location.search).get('app'),
+      call: (e,d)=> window.fetchNui(e, d||{}),
+      on: (n,cb)=> { if (typeof window.useNuiEvent === 'function') window.useNuiEvent(n, cb); },
+    };
+  }
+  if (typeof window.GetParentResourceName === 'function'){
+    const res = window.GetParentResourceName();
+    const handlers = {};
+    window.addEventListener('message', (ev)=>{ const d=ev.data||{}; if (d.action && handlers[d.action]) handlers[d.action](d.data); });
+    return {
+      kind: 'standalone', app: null, res,
+      call: (e,d)=> fetch(`https://${res}/${e}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d||{})}).then(r=>r.json()).catch(()=>({ok:false,error:'generic'})),
+      on: (n,cb)=>{ handlers[n]=cb; },
+      close: ()=> fetch(`https://${res}/nexusClose`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{}),
+    };
+  }
+  return { kind:'mock', app:(new URLSearchParams(location.search).get('app')||'nexus_bank'), call:null, on:()=>{} };
+})();
+
+let APP = HOST.app || 'nexus_bank';
+const isBank = () => (APP||'').indexOf('garage') === -1;
+
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '$' + Math.round(Number(n)||0).toLocaleString('en-US');
+const el = h => { const t=document.createElement('template'); t.innerHTML=h.trim(); return t.content.firstChild; };
+
+const ICON = {
+  bank:'M3 21h18M4 21V10l8-5 8 5v11M9 21v-6h6v6',
+  card:'M3 6h18v12H3zM3 10h18',
+  car:'M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13M5 13h14v4H5zM7 17v2M17 17v2M7 13v.01M17 13v.01',
+  up:'M12 19V5M5 12l7-7 7 7', down:'M12 5v14M5 12l7 7 7-7',
+  send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z', plus:'M12 5v14M5 12h14',
+  wrench:'M14.7 6.3a4 4 0 01-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 005.4-5.4l-2.6 2.6-2-2 2.6-2.6z',
+  receipt:'M5 3v18l2-1 2 1 2-1 2 1 2-1 2 1V3l-2 1-2-1-2 1-2-1-2 1-2-1zM8 8h8M8 12h8M8 16h5',
+  lock:'M6 10V8a6 6 0 1112 0v2M5 10h14v10H5z', alert:'M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
+  check:'M20 6L9 17l-5-5', shield:'M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3z',
+  fuel:'M3 21h11V4H3zM14 9h4v9a2 2 0 11-4 0M14 13h4M7 8h3'
+};
+const svg = (n,w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[n]||''}"/></svg>`;
+
+async function call(event, data){
+  if (HOST.call){ try{ return await HOST.call(event, data||{}); }catch(e){ return {ok:false,error:'generic'}; } }
+  await new Promise(r=>setTimeout(r,360)); // mock latency so skeletons show
+  return MOCK[event] ? MOCK[event](data||{}) : {ok:false,error:'generic'};
+}
+
+let toastT;
+function toast(msg, type='ok'){
+  const t=$('#toast'); $('#toast-msg').textContent=msg;
+  t.querySelector('.tk').innerHTML = svg(type==='ok'?'check':'alert',13);
+  t.className=''; t.classList.add('on',type);
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2700);
+}
+function errText(k){return ({not_enough_bank:'Not enough in your bank',not_enough_funds:'Not enough money',
+  invalid_target:'Invalid recipient',invalid_amount:'Enter a valid amount',target_offline:'Recipient unreachable',
+  too_far:'You\'re too far from a garage',not_owner:'You don\'t own that',vehicle_out:'Already out of the garage',
+  vehicle_not_impounded:'That vehicle isn\'t impounded',rate_limited:'Slow down a moment',
+  loan_repo_pending:'Flagged for repossession',loan_limit:'Max active loans reached',
+  loan_principal_range:'Loan amount is out of range',no_identity:'Couldn\'t verify you'})[k]||'Something went wrong';}
+
+function countUp(node, to){
+  const start=performance.now(), dur=650;
+  (function step(t){ const p=Math.min(1,(t-start)/dur); const e=1-Math.pow(1-p,3);
+    node.textContent=money(to*e); if(p<1) requestAnimationFrame(step); else node.textContent=money(to);
+  })(start);
+}
+function timeAgo(ts){ if(!ts) return ''; const s=Math.max(1,Math.floor(Date.now()/1000-ts));
+  if(s<60)return s+'s ago'; if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
+function cadence(sec){ return ({86400:'day',604800:'week',1209600:'2 wks',2592000:'month'})[sec]||'payment'; }
+
+/* ---- sheet --------------------------------------------------------------- */
+let sheetEl;
+function closeSheet(){ $('#scrim').classList.remove('on'); if(sheetEl){ const s=sheetEl; s.classList.remove('on');
+  setTimeout(()=>s.remove(),380); sheetEl=null; } }
+function openSheet(inner){
+  closeSheet();
+  const s=el(`<div class="sheet"><div class="grab"></div></div>`);
+  if(typeof inner==='string') s.insertAdjacentHTML('beforeend',inner); else s.appendChild(inner);
+  document.body.appendChild(s); sheetEl=s;
+  $('#scrim').classList.add('on'); requestAnimationFrame(()=>s.classList.add('on'));
+  return s;
+}
+$('#scrim').addEventListener('click',closeSheet);
+
+/* ===========================================================================
+   BANK
+=========================================================================== */
+function setBadge(){ $('#badge').innerHTML = svg(isBank()?'bank':'car',20); }
+setBadge();
+
+function bankSkeleton(){ view.innerHTML=''; const w=el('<div></div>');
+  w.appendChild(el('<div class="sk" style="height:150px;border-radius:20px"></div>'));
+  w.appendChild(el('<div class="sk" style="height:70px;margin-top:14px"></div>'));
+  w.appendChild(el('<div class="sk" style="height:120px;margin-top:22px"></div>'));
+  view.appendChild(w);
+}
+
+async function renderBank(){
+  $('#eyebrow').textContent='Banking';
+  bankSkeleton();
+  const o = await call('bankOverview');
+  if(!o.ok){ return renderError(o.error); }
+  $('#title').textContent = o.name || 'Account';
+  view.innerHTML='';
+
+  // Balance card
+  const card = el(`<div class="bcard"><div class="sheen"></div>
+    <div class="row1"><div><div class="lab">Bank balance</div><div class="amt" id="bal">$0</div></div>
+      <div class="chip">${svg('card',16)}</div></div>
+    <div class="cash"><span class="dot"></span>Cash on hand · ${money(o.cash)}</div></div>`);
+  view.appendChild(card);
+  countUp($('#bal'), o.bank);
+
+  // Quick actions
+  const acts = el(`<div class="actions">
+    <div class="action" id="a-send"><div class="ai">${svg('send',19)}</div><div class="at">Send</div></div>
+    <div class="action" id="a-fin"><div class="ai">${svg('car',19)}</div><div class="at">Finance a car</div></div>
+    <div class="action" id="a-stmt"><div class="ai">${svg('receipt',19)}</div><div class="at">Statement</div></div>
+  </div>`);
+  view.appendChild(acts);
+  $('#a-send').onclick = openTransfer;
+  $('#a-fin').onclick = openCatalog;
+  $('#a-stmt').onclick = ()=> $('#feed-anchor') && $('#feed-anchor').scrollIntoView({behavior:'smooth'});
+
+  // Loans
+  const ls = el(`<div class="section"><div class="lbl"><span>Car finance</span></div><div id="loans"></div></div>`);
+  view.appendChild(ls); loadLoans();
+
+  // Feed
+  const fs = el(`<div class="section" id="feed-anchor"><div class="lbl"><span>Activity</span></div>
+    <div class="card stagger" id="feed"></div></div>`);
+  view.appendChild(fs);
+  renderFeed((o.feed&&o.feed.rows)||[]);
+}
+
+async function loadLoans(){
+  const box=$('#loans'); if(!box) return;
+  box.innerHTML='<div class="sk" style="height:96px"></div>';
+  const r=await call('loansList'); box.innerHTML='';
+  if(!(r.ok && r.loans && r.loans.length)){
+    box.appendChild(el(`<div class="card"><div class="empty"><div class="eic">${svg('car',22)}</div>
+      <div class="et">No active car loans</div><div class="es">Finance a car to build credit history</div></div></div>`)); return;
+  }
+  r.loans.forEach(l=>box.appendChild(loanCard(l)));
+}
+function loanCard(l){
+  const repo = l.status==='repo_pending';
+  const pct = Math.min(100, Math.round((l.payments_made/Math.max(1,l.term_payments))*100));
+  const c=el(`<div class="vcard"><div class="vbody">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><div class="nm">${esc(l.vehicle)}</div><span class="pl">${esc(l.plate)}</span></div>
+      ${repo?'<span class="pill repo">'+svg('alert',12)+'Repo pending</span>':'<span class="pill financed">Financed</span>'}</div>
+    <div class="vmeta"><span><b>${money(l.balance_remaining)}</b> left</span>
+      <span><b>${money(l.payment_amount)}</b>/${'payment'}</span>
+      <span>${l.payments_made}/${l.term_payments} paid${l.missed_count>0?' · <b style="color:var(--red)">'+l.missed_count+' missed</b>':''}</span></div>
+    <div class="prog"><i></i></div>
+    <div class="vacts"><button class="btn sm">Pay ${money(l.payment_amount)}</button></div></div></div>`);
+  requestAnimationFrame(()=>{ c.querySelector('.prog>i').style.width=pct+'%'; });
+  c.querySelector('button').onclick=async(e)=>{ e.target.disabled=true;
+    const pr=await call('loanPay',{loanId:l.id});
+    if(pr.ok){ toast(pr.paidOff?'Paid off — it\'s all yours! 🎉':'Payment made'); renderBank(); }
+    else { toast(errText(pr.error),'err'); e.target.disabled=false; } };
+  return c;
+}
+function renderFeed(rows){
+  const box=$('#feed'); if(!box) return; box.innerHTML='';
+  if(!rows.length){ box.appendChild(el(`<div class="empty"><div class="eic">${svg('receipt',22)}</div>
+    <div class="et">No activity yet</div></div>`)); return; }
+  rows.forEach((r,i)=>{
+    const credit=r.direction==='credit';
+    const ic={transfer_in:'down',transfer_out:'up',transfer_fee:'receipt',impound_fee:'car',
+      loan_payment:'car',loan_payoff:'check',loan_down_payment:'car',external:'card'}[r.category]||'card';
+    const row=el(`<div class="row"><div class="ic ${credit?'pos':'neg'}">${svg(ic,18)}</div>
+      <div class="bd"><div class="t">${esc(r.title||r.category)}</div><div class="s">${timeAgo(r.ts)}</div></div>
+      <div class="amt ${credit?'pos':'neg'}">${credit?'+':'−'}${money(r.amount)}</div></div>`);
+    row.style.animationDelay=(i*0.035)+'s';
+    box.appendChild(row);
+  });
+}
+
+/* ---- transfer sheet ------------------------------------------------------ */
+function openTransfer(){
+  const s=openSheet(`<h3>Send money</h3><div class="sub">Transfer from your bank to another account.</div>
+    <div class="field"><label>Recipient account (citizen ID)</label><input class="input" id="tt" placeholder="e.g. ABC12345" /></div>
+    <div class="field"><label>Amount</label><input class="input" id="ta" inputmode="numeric" placeholder="0" /></div>
+    <button class="btn" id="tgo">${svg('send',17)}&nbsp; Send transfer</button>`);
+  s.querySelector('#tgo').onclick=async(e)=>{
+    const target=s.querySelector('#tt').value.trim(); const amount=parseInt(s.querySelector('#ta').value,10);
+    if(!target||!amount){ toast('Enter a recipient and amount','err'); return; }
+    e.target.disabled=true; const r=await call('bankTransfer',{target,amount});
+    if(r.ok){ closeSheet(); toast('Sent '+money(amount)); renderBank(); }
+    else { toast(errText(r.error),'err'); e.target.disabled=false; }
+  };
+}
+
+/* ---- finance catalog + confirm ------------------------------------------ */
+async function openCatalog(){
+  const s=openSheet(`<h3>Finance a car</h3><div class="sub">Drive today, pay weekly. It lands in your Garage instantly.</div><div id="cat"></div>`);
+  const box=s.querySelector('#cat'); box.innerHTML='<div class="sk" style="height:64px;margin-bottom:10px"></div>'.repeat(3);
+  const r=await call('financeCatalog'); box.innerHTML='';
+  if(!r.ok){ toast(errText(r.error),'err'); return; }
+  const downPct=Math.round((r.downMin||0)*100);
+  r.catalog.forEach(v=>{
+    const row=el(`<div class="card" style="margin-bottom:10px"><div class="row" style="cursor:pointer">
+      <div class="ic">${svg('car',19)}</div>
+      <div class="bd"><div class="t">${esc(v.label)}</div><div class="s">${money(v.price)} · ${downPct}% down · ${r.apr}% APR</div></div>
+      ${svg('plus',18)}</div></div>`);
+    row.querySelector('.row').onclick=()=>openConfirm(v,r);
+    box.appendChild(row);
+  });
+}
+function openConfirm(v, meta){
+  const downMin=Math.ceil(v.price*meta.downMin);
+  const terms=[...new Set([meta.minTerm, meta.term, Math.round((meta.term+meta.maxTerm)/2), meta.maxTerm])]
+    .filter(t=>t>=meta.minTerm&&t<=meta.maxTerm).sort((a,b)=>a-b);
+  let term=meta.term, down=downMin;
+  const estimate=()=>{ const SPY=31557600; const p=v.price-down; const per=(meta.apr/100)*(meta.intervalSeconds/SPY);
+    return Math.max(1,Math.ceil((p+Math.round(p*per*term))/term)); };
+  const s=openSheet(`<h3>${esc(v.label)}</h3><div class="sub">${money(v.price)} · ${meta.apr}% APR</div>
+    <div class="field"><label>Term</label><div class="chips" id="terms"></div></div>
+    <div class="field"><label>Down payment (min ${money(downMin)})</label><input class="input" id="dp" inputmode="numeric" value="${downMin}"/></div>
+    <div class="card" style="margin:4px 0 16px;padding:16px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:12px;color:var(--muted);font-weight:700">Estimated payment</div>
+        <div id="est" style="font-size:24px;font-weight:850;letter-spacing:-.02em;margin-top:2px"></div></div>
+      <div style="text-align:right;font-size:12px;color:var(--muted)">per ${cadence(meta.intervalSeconds)}<br/>${term} payments</div></div>
+    <button class="btn" id="apply">${svg('check',17)}&nbsp; Confirm financing</button>`);
+  const chipsBox=s.querySelector('#terms'); const estNode=s.querySelector('#est'); const sub=s.querySelector('.card div div:last-child');
+  function refresh(){ estNode.textContent=money(estimate());
+    s.querySelectorAll('.tchip').forEach(c=>c.classList.toggle('on',+c.dataset.t===term)); }
+  terms.forEach(t=>{ const c=el(`<div class="tchip" data-t="${t}">${t}×</div>`); c.onclick=()=>{term=t; refresh();}; chipsBox.appendChild(c); });
+  s.querySelector('#dp').oninput=e=>{ down=Math.max(downMin, parseInt(e.target.value,10)||downMin); refresh(); };
+  refresh();
+  s.querySelector('#apply').onclick=async(e)=>{ e.target.disabled=true;
+    const r=await call('loanApply',{model:v.model,term,downPayment:down});
+    if(r.ok){ closeSheet(); toast(`Financed ${esc(r.vehicle)} · ${money(r.paymentAmount)}/${cadence(meta.intervalSeconds)}`); renderBank(); }
+    else { toast(errText(r.error),'err'); e.target.disabled=false; } };
+}
+
+/* ===========================================================================
+   GARAGE
+=========================================================================== */
+let garageData=[], garageFilter='all';
+async function renderGarage(){
+  $('#eyebrow').textContent='Garage'; $('#title').textContent='Your Vehicles';
+  view.innerHTML='<div class="sk" style="height:38px;margin:6px 0 14px"></div>'+
+    '<div class="sk" style="height:220px;margin-bottom:12px"></div>'.repeat(2);
+  const o=await call('garageList');
+  if(!o.ok){ return renderError(o.error); }
+  garageData=o.vehicles||[];
+  view.innerHTML='';
+  const seg=el(`<div class="seg" id="seg">
+    <button data-f="all" class="on">All</button><button data-f="1">Stored</button>
+    <button data-f="0">Out</button><button data-f="2">Impound</button></div>`);
+  view.appendChild(seg);
+  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ garageFilter=b.dataset.f;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); paintGarage(); });
+  view.appendChild(el('<div id="vlist" class="stagger" style="margin-top:14px"></div>'));
+  paintGarage();
+}
+function paintGarage(){
+  const box=$('#vlist'); if(!box) return; box.innerHTML='';
+  const list=garageData.filter(v=> garageFilter==='all' ? true : String(v.state)===garageFilter);
+  if(!list.length){ box.appendChild(el(`<div class="empty"><div class="eic">${svg('car',22)}</div>
+    <div class="et">Nothing here</div><div class="es">No vehicles match this filter.</div></div>`)); return; }
+  list.forEach((v,i)=>{ const c=vehicleCard(v); c.style.animationDelay=(i*0.05)+'s'; box.appendChild(c); });
+}
+function vehicleCard(v){
+  const fin=v.finance, repo=fin&&fin.status==='repo_pending';
+  const statePill = v.state===2?'<span class="pill impound">'+svg('lock',12)+'Impounded</span>'
+    : v.state===0?'<span class="pill out">Out</span>'
+    : (repo?'<span class="pill repo">Repo</span>':(fin?'<span class="pill financed">Financed</span>':'<span class="pill owned">Owned</span>'));
+  const c=el(`<div class="vcard">
+    <div class="vstage ${repo?'repo':''}">${svg('car',96)}<div class="pill" style="position:absolute;top:12px;right:12px">${statePill}</div></div>
+    <div class="vbody"><div class="nm">${esc(v.model)}</div><span class="pl">${esc(v.plate)}</span>
+      ${fin?`<div class="vmeta"><span><b>${money(fin.balanceRemaining)}</b> left</span><span><b>${money(fin.paymentAmount)}</b>/payment</span><span>${fin.paymentsMade}/${fin.termPayments} paid</span></div><div class="prog"><i></i></div>`:''}
+      <div class="vacts"></div></div></div>`);
+  if(fin){ const pct=Math.min(100,Math.round((fin.paymentsMade/Math.max(1,fin.termPayments))*100));
+    requestAnimationFrame(()=>{ const i=c.querySelector('.prog>i'); if(i) i.style.width=pct+'%'; }); }
+  const acts=c.querySelector('.vacts');
+
+  if(v.state===2){
+    const fee=(v.depotprice&&v.depotprice>0)?v.depotprice:500;
+    const b=el(`<button class="btn sm amber">Pay impound ${money(fee)}</button>`);
+    b.onclick=async(e)=>{ e.target.disabled=true; const r=await call('garagePayImpound',{ref:v.ref,account:'bank'});
+      r.ok?(toast('Released — collect at impound'),renderGarage()):(toast(errText(r.error),'err'),e.target.disabled=false); };
+    acts.appendChild(b);
+  } else if(v.state===1){
+    const b=el(`<button class="btn sm">Take out</button>`);
+    b.onclick=async(e)=>{ e.target.disabled=true; const r=await call('garageRetrieve',{ref:v.ref});
+      r.ok?toast('Vehicle ready'):(toast(errText(r.error),'err')); e.target.disabled=false; };
+    acts.appendChild(b);
+  } else {
+    const b=el(`<button class="btn sm ghost">Store</button>`);
+    b.onclick=async(e)=>{ e.target.disabled=true; const r=await call('garageStore',{ref:v.ref});
+      r.ok?(toast(r.seized?'Repossessed':'Stored'),renderGarage()):(toast(errText(r.error),'err'),e.target.disabled=false); };
+    acts.appendChild(b);
+  }
+  // Shared brain: pay the car note straight from the Garage app.
+  if(fin && fin.loanId && !repo){
+    const p=el(`<button class="btn sm ghost">Pay ${money(fin.paymentAmount)}</button>`);
+    p.onclick=async(e)=>{ e.target.disabled=true; const r=await call('loanPay',{loanId:fin.loanId});
+      r.ok?(toast(r.paidOff?'Paid off! 🎉':'Payment made'),renderGarage()):(toast(errText(r.error),'err'),e.target.disabled=false); };
+    acts.appendChild(p);
+  }
+  return c;
+}
+
+/* ===========================================================================
+   shared
+=========================================================================== */
+function renderError(code){
+  view.innerHTML=`<div class="empty" style="padding-top:80px"><div class="eic">${svg('shield',22)}</div>
+    <div class="et">${esc(errText(code))}</div><div class="es">Pull down or reopen the app to retry.</div></div>`;
+}
+
+function render(){ setBadge(); (isBank() ? renderBank : renderGarage)(); }
+
+// Live pushes from the server (finance updates, etc).
+HOST.on('refresh', ()=> render());
+
+/* ---- mock data (browser preview only) ----------------------------------- */
+const MOCK={
+  bankOverview:()=>({ok:true,name:'Jordan Vale',bank:48250,cash:1320,feed:{rows:[
+    {direction:'debit',amount:1800,title:'Car payment — Sultan',category:'loan_payment',ts:Date.now()/1000-3600},
+    {direction:'credit',amount:5000,title:'Transfer from Mia Cole',category:'transfer_in',ts:Date.now()/1000-9000},
+    {direction:'debit',amount:500,title:'Impound release — 8ZQK210',category:'impound_fee',ts:Date.now()/1000-99000},
+    {direction:'credit',amount:2400,title:'Paycheck',category:'external',ts:Date.now()/1000-160000},
+    {direction:'debit',amount:85,title:'247 Supermarket',category:'external',ts:Date.now()/1000-180000},
+  ],hasMore:false}}),
+  bankTransfer:(d)=>({ok:true,newBalance:48250-(d.amount||0)}),
+  loansList:()=>({ok:true,loans:[
+    {id:1,vehicle:'Karin Sultan',plate:'8ZQK210',balance_remaining:14200,payment_amount:1800,payments_made:3,term_payments:12,missed_count:0,status:'active'},
+    {id:2,vehicle:'Ubermacht Sentinel',plate:'NX99B21',balance_remaining:58400,payment_amount:2950,payments_made:1,term_payments:24,missed_count:1,status:'active'},
+  ]}),
+  financeCatalog:()=>({ok:true,downMin:0.1,apr:12,term:12,minTerm:4,maxTerm:52,intervalSeconds:604800,catalog:[
+    {model:'kuruma',label:'Karin Kuruma',price:95000},{model:'sentinel',label:'Ubermacht Sentinel',price:65000},
+    {model:'paragon',label:'Enus Paragon R',price:210000},{model:'issi5',label:'Weeny Issi Sport',price:38000}]}),
+  loanApply:(d)=>({ok:true,vehicle:d.model,paymentAmount:3200,balanceRemaining:38000}),
+  loanPay:()=>({ok:true,paidOff:false,newBalance:12400}),
+  garageList:()=>({ok:true,vehicles:[
+    {ref:'1',model:'Karin Sultan',plate:'8ZQK210',state:1,depotprice:0,finance:{loanId:1,balanceRemaining:14200,paymentAmount:1800,paymentsMade:3,termPayments:12,missedCount:0,status:'active'}},
+    {ref:'2',model:'Weeny Issi Sport',plate:'LO0P77',state:0},
+    {ref:'3',model:'Karin Kuruma',plate:'NX44A19',state:2,depotprice:500},
+    {ref:'4',model:'Enus Paragon R',plate:'PG88RX',state:1,finance:{loanId:5,balanceRemaining:188000,paymentAmount:4100,paymentsMade:0,termPayments:48,missedCount:3,status:'repo_pending'}},
+  ]}),
+  garageRetrieve:()=>({ok:true}),garageStore:()=>({ok:true}),garagePayImpound:()=>({ok:true,fee:500}),
+};
+
+/* ---- boot per host ------------------------------------------------------ */
+if (HOST.kind === 'standalone'){
+  document.body.classList.add('standalone');   // stays .hidden until opened
+  const closeApp = ()=>{ document.body.classList.add('hidden'); if (HOST.close) HOST.close(); };
+  const x = el('<div class="closebtn">✕</div>'); x.onclick = closeApp; document.body.appendChild(x);
+  document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeApp(); });
+  HOST.on('nexusOpen', (d)=>{ APP = (d && d.app) || 'nexus_bank'; document.body.classList.remove('hidden'); render(); });
+} else {
+  document.body.classList.remove('hidden');   // embedded (lb-phone / qs) + browser mock show immediately
+  render();
+}
+</script>
+</body>
+</html>
